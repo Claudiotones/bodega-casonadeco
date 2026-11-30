@@ -4299,9 +4299,12 @@ function updateModalButtons(
 
     if (undoTarget) {
       undoButton.textContent =
-        `↩ Deshacer (volver a ${getStatusLabel(
+        `↩ Volver a ${getStatusLabel(
           undoTarget
-        )})`;
+        )}`;
+
+      undoButton.title =
+        "Deshacer el último cambio de estado";
     }
   }
 }
@@ -4464,40 +4467,17 @@ const PREVIOUS_STATUS = {
 };
 
 
-// Solo se puede deshacer si lo último registrado en el historial es
-// justamente el avance de estado actual (así no se deshace nada si
-// después hubo una nota, una incidencia u otro movimiento).
+// Estado al que se puede volver desde el estado actual del pedido
+// (null si no hay a dónde volver: Pendiente o Problema).
 function getUndoTarget(
   order
 ) {
-  const previousStatus =
+  return (
     PREVIOUS_STATUS[
       order.status
-    ];
-
-  if (!previousStatus) {
-    return null;
-  }
-
-  const history =
-    order.history || [];
-
-  const last =
-    history[
-      history.length - 1
-    ];
-
-  if (
-    !last ||
-    last.text !==
-      getHistoryText(
-        order.status
-      )
-  ) {
-    return null;
-  }
-
-  return previousStatus;
+    ] ||
+    null
+  );
 }
 
 
