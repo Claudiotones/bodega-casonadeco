@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
   <meta charset="UTF-8">
 
   <meta
@@ -10,930 +8,295 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>
-    Casona Deco | Gestión de pedidos
-  </title>
+  <title>Casona Deco | Gestión de pedidos</title>
 
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
-
+  <link rel="stylesheet" href="style.css">
 </head>
 
-
 <body>
-
-
-  <!-- =====================================================
-       LOGIN
-  ====================================================== -->
-
-  <div
-    id="login-screen"
-    class="login-screen hidden"
-  >
-
-    <div class="login-card">
-
-      <div class="login-brand">
-
-        <div class="login-logo">
-          CD
-        </div>
-
-        <div>
-
-          <h1>
-            Casona Deco
-          </h1>
-
-          <p>
-            Gestión de pedidos
-          </p>
-
-        </div>
-
-      </div>
-
-
-      <div class="login-heading">
-
-        <span class="login-kicker">
-          ACCESO
-        </span>
-
-        <h2>
-          Iniciar sesión
-        </h2>
-
-        <p>
-          Ingresa con tu usuario de Casona Deco.
-        </p>
-
-      </div>
-
-
-      <form id="login-form">
-
-
-        <div class="login-field">
-
-          <label for="login-username">
-            Usuario
-          </label>
-
-          <input
-            id="login-username"
-            type="text"
-            autocomplete="username"
-            placeholder="Tu usuario"
-            required
-          >
-
-        </div>
-
-
-        <div class="login-field">
-
-          <label for="login-password">
-            Contraseña
-          </label>
-
-          <input
-            id="login-password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Tu contraseña"
-            required
-          >
-
-        </div>
-
-
-        <div
-          id="login-error"
-          class="login-error hidden"
-        >
-        </div>
-
-
-        <button
-          id="login-submit"
-          class="login-submit"
-          type="submit"
-        >
-          Ingresar
-        </button>
-
-      </form>
-
-    </div>
-
-  </div>
-
-
 
   <!-- =====================================================
        CABECERA
   ====================================================== -->
 
   <header class="topbar">
-
     <div class="topbar-inner">
 
-
       <div class="brand">
-
         <div class="brand-mark">
           CD
         </div>
 
-        <div class="brand-copy">
-
-          <h1>
-            Casona Deco
-          </h1>
-
-          <p>
-            Gestión de pedidos
-          </p>
-
+        <div>
+          <h1>Casona Deco</h1>
+          <p>Gestión de pedidos</p>
         </div>
-
       </div>
 
-
-
       <div class="topbar-right">
-
-
-<button
-  id="transfer-alert-button"
-  class="topbar-icon-button"
-  type="button"
-  aria-label="Solicitudes entre sucursales"
->
-  <span class="topbar-icon">
-    !
-  </span>
-
-  <span
-    id="transfer-alert-count"
-    class="notification-count hidden"
-  >
-    0
-  </span>
-</button>
-
-
-
-        <div
-          id="current-user"
-          class="current-user"
-        >
-
-          <div
-            id="current-user-avatar"
-            class="user-avatar"
-          >
-            --
-          </div>
-
-
-          <div class="user-copy">
-
-            <strong id="current-user-name">
-              Usuario
-            </strong>
-
-            <span id="current-user-role">
-              Cargando...
-            </span>
-
-          </div>
-
+        <div class="current-user">
+          <span class="user-dot"></span>
+          <span>Equipo Casona Deco</span>
         </div>
-
       </div>
 
     </div>
-
   </header>
 
 
-
   <!-- =====================================================
-       APP
+       CONTENIDO PRINCIPAL
   ====================================================== -->
 
-  <div class="app-shell">
+  <main class="main-container">
 
+    <!-- Título -->
 
-    <!-- ===================================================
-         SIDEBAR
-    ==================================================== -->
+    <section class="page-heading">
+      <div>
+        <h2>Pedidos</h2>
+        <p>
+          Control de preparación y despacho de pedidos.
+        </p>
+      </div>
 
-    <aside class="sidebar">
-
-
-      <nav class="sidebar-nav">
-
+      <div class="heading-actions">
+        <span id="last-updated" class="last-updated"></span>
 
         <button
-          id="orders-nav-button"
-          class="sidebar-item active"
+          id="refresh-orders"
+          class="button button-secondary"
           type="button"
         >
-
-          <span class="sidebar-icon">
-            ▣
-          </span>
-
-          <span>
-            Pedidos
-          </span>
-
+          ⟳ Actualizar
         </button>
+      </div>
+    </section>
 
 
+    <!-- =================================================
+         RESUMEN
+    ================================================== -->
 
-        <button
-          id="incidents-nav-button"
-          class="sidebar-item"
-          type="button"
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span class="stat-label">Pendientes</span>
+        <strong
+          id="stat-pendiente"
+          class="stat-number"
         >
+          0
+        </strong>
+      </article>
 
-          <span class="sidebar-icon">
-            !
-          </span>
+      <article class="stat-card">
+        <span class="stat-label">En bodega</span>
+        <strong
+          id="stat-bodega"
+          class="stat-number"
+        >
+          0
+        </strong>
+      </article>
 
-          <span>
-            Incidencias
-          </span>
+      <article class="stat-card">
+        <span class="stat-label">Armando</span>
+        <strong
+          id="stat-armando"
+          class="stat-number"
+        >
+          0
+        </strong>
+      </article>
 
-          <span
-            class="sidebar-badge hidden"
+      <article class="stat-card">
+        <span class="stat-label">Enviados</span>
+        <strong
+          id="stat-enviado"
+          class="stat-number"
+        >
+          0
+        </strong>
+      </article>
+
+    </section>
+
+
+    <!-- =================================================
+         FILTROS
+    ================================================== -->
+
+    <section class="filters-panel">
+
+      <div class="filters-top">
+
+        <div class="filter-buttons">
+
+          <button
+            class="filter-button active"
+            data-zone="todos"
+            type="button"
           >
-            0
-          </span>
+            Todos
+          </button>
 
-        </button>
+          <button
+            class="filter-button"
+            data-zone="santiago"
+            type="button"
+          >
+            Santiago
+          </button>
 
+          <button
+            class="filter-button"
+            data-zone="regiones"
+            type="button"
+          >
+            Regiones
+          </button>
 
+          <button
+            class="filter-button"
+            data-zone="problema"
+            type="button"
+          >
+            Problemas
+          </button>
 
-        <button
-          id="users-nav-button"
-          class="sidebar-item hidden"
-          type="button"
-        >
-
-          <span class="sidebar-icon">
-            ◉
-          </span>
-
-          <span>
-            Usuarios
-          </span>
-
-        </button>
-
-
-
-        <button
-          class="sidebar-item"
-          type="button"
-        >
-
-          <span class="sidebar-icon">
-            ↗
-          </span>
-
-          <span>
-            Reportes
-          </span>
-
-        </button>
+        </div>
 
 
-
-        <button
-          class="sidebar-item"
-          type="button"
-        >
-
-          <span class="sidebar-icon">
-            ⚙
-          </span>
-
-          <span>
-            Configuración
-          </span>
-
-        </button>
-
-      </nav>
-
-
-
-      <div class="sidebar-footer">
-
-        <button
-          id="logout-button"
-          class="sidebar-logout"
-          type="button"
-        >
-
-          <span>
-            ↪
-          </span>
-
-          <span>
-            Cerrar sesión
-          </span>
-
-        </button>
+        <div class="search-wrapper">
+          <input
+            id="search-order"
+            class="search-input"
+            type="search"
+            placeholder="Buscar pedido..."
+            autocomplete="off"
+          >
+        </div>
 
       </div>
 
 
-    </aside>
-
-
-
-    <!-- ===================================================
-         CONTENIDO PRINCIPAL
-    ==================================================== -->
-
-    <main class="main-container">
-
-
-      <!-- =================================================
-           PÁGINA PEDIDOS
-      ================================================== -->
-
-      <div id="orders-page">
-
-
-        <!-- ===============================================
-             CABECERA DE PÁGINA
-        ================================================ -->
-
-        <section class="page-heading">
-
-          <div>
-
-            <span class="page-kicker">
-              Operaciones
-            </span>
-
-            <h2>
-              Pedidos
-            </h2>
-
-            <p>
-              Administra y realiza seguimiento a los pedidos de Casona Deco.
-            </p>
-
-          </div>
-
-
-
-          <div class="heading-actions">
-
-
-            <div class="header-search">
-
-              <span class="header-search-icon">
-                ⌕
-              </span>
-
-              <input
-                id="search-order"
-                class="search-input"
-                type="search"
-                placeholder="Buscar pedido, producto o código..."
-                autocomplete="off"
-              >
-
-            </div>
-
-
-
-            <button
-              class="button button-primary refresh-button"
-              type="button"
-              onclick="window.location.reload()"
-            >
-
-              <span>
-                ↻
-              </span>
-
-              Actualizar
-
-            </button>
-
-
-
-            <button
-              id="reset-demo"
-              class="button button-secondary"
-              type="button"
-            >
-              Reiniciar demo
-            </button>
-
-          </div>
-
-        </section>
-
-
-
-        <!-- ===============================================
-             ESTADÍSTICAS
-        ================================================ -->
-
-        <section class="stats-grid">
-
-
-          <article class="stat-card stat-pending">
-
-            <div class="stat-icon">
-              ▣
-            </div>
-
-            <div class="stat-content">
-
-              <strong
-                id="stat-pendiente"
-                class="stat-number"
-              >
-                0
-              </strong>
-
-              <span class="stat-label">
-                Pendientes
-              </span>
-
-              <span class="stat-helper">
-                Por procesar
-              </span>
-
-            </div>
-
-          </article>
-
-
-
-          <article class="stat-card stat-warehouse">
-
-            <div class="stat-icon">
-              ◈
-            </div>
-
-            <div class="stat-content">
-
-              <strong
-                id="stat-bodega"
-                class="stat-number"
-              >
-                0
-              </strong>
-
-              <span class="stat-label">
-                Bajados de Bodega
-              </span>
-
-              <span class="stat-helper">
-                Pedidos Bajados listos para armar
-              </span>
-
-            </div>
-
-          </article>
-
-
-
-          <article class="stat-card stat-building">
-
-            <div class="stat-icon">
-              ◇
-            </div>
-
-            <div class="stat-content">
-
-              <strong
-                id="stat-armando"
-                class="stat-number"
-              >
-                0
-              </strong>
-
-              <span class="stat-label">
-                Pedidos Armados
-              </span>
-
-              <span class="stat-helper">
-                Pedidos listos para enviar
-              </span>
-
-            </div>
-
-          </article>
-
-
-
-          <article class="stat-card stat-shipped">
-
-            <div class="stat-icon">
-              ✓
-            </div>
-
-            <div class="stat-content">
-
-              <strong
-                id="stat-enviado"
-                class="stat-number"
-              >
-                0
-              </strong>
-
-              <span class="stat-label">
-                Enviados
-              </span>
-
-              <span class="stat-helper">
-                Completados
-              </span>
-
-            </div>
-
-          </article>
-
-
-        </section>
-
-
-
-        <!-- ===============================================
-             FILTROS
-        ================================================ -->
-
-        <section class="filters-panel">
-
-
-          <div class="filters-top">
-
-            <div class="filter-buttons">
-
-
-              <button
-                class="filter-button active"
-                data-zone="todos"
-                type="button"
-              >
-
-                <span class="filter-icon">
-                  ▦
-                </span>
-
-                Todos
-
-              </button>
-
-
-
-              <button
-                class="filter-button"
-                data-zone="santiago"
-                type="button"
-              >
-
-                <span class="filter-icon">
-                  ●
-                </span>
-
-                Santiago
-
-              </button>
-
-
-
-              <button
-                class="filter-button"
-                data-zone="regiones"
-                type="button"
-              >
-
-                <span class="filter-icon">
-                  ●
-                </span>
-
-                Regiones
-
-              </button>
-
-
-
-              <button
-                class="filter-button filter-problem"
-                data-zone="problema"
-                type="button"
-              >
-
-                <span class="filter-icon">
-                  !
-                </span>
-
-                Incidencias
-
-              </button>
-
-            </div>
-
-          </div>
-
-
-
-          <div class="status-filters">
-
-
-            <button
-              class="status-filter active"
-              data-status="todos"
-              type="button"
-            >
-              Todos los estados
-            </button>
-
-
-            <button
-              class="status-filter"
-              data-status="pendiente"
-              type="button"
-            >
-              Pendientes
-            </button>
-
-
-            <button
-              class="status-filter"
-              data-status="bodega"
-              type="button"
-            >
-              Bajados de Bodega
-            </button>
-
-
-            <button
-              class="status-filter"
-              data-status="armando"
-              type="button"
-            >
-              Armado Listo
-            </button>
-
-
-            <button
-              class="status-filter"
-              data-status="enviado"
-              type="button"
-            >
-              Enviados
-            </button>
-
-
-          </div>
-
-
-
-          <div class="location-filters">
-
-
-            <span class="location-filter-label">
-              Lugar de armado:
-            </span>
-
-
-            <button
-              class="location-filter active"
-              data-location="todos"
-              type="button"
-            >
-              Todos
-            </button>
-
-
-            <button
-              class="location-filter"
-              data-location="las-condes"
-              type="button"
-            >
-              Las Condes
-            </button>
-
-
-            <button
-              class="location-filter"
-              data-location="patronato"
-              type="button"
-            >
-              Patronato
-            </button>
-
-
-            <button
-              class="location-filter"
-              data-location="sin-asignar"
-              type="button"
-            >
-              Sin asignar
-            </button>
-
-
-          </div>
-
-
-        </section>
-
-
-
-        
-<!-- ===============================================
-             PEDIDOS
-=============================================== -->
-
-<section class="orders-section">
-
-  <div class="orders-heading">
-
-    <div>
-
-      <h3>
-        Pedidos activos
-      </h3>
-
-      <p>
-        Pedidos pagados pendientes de completar.
-      </p>
-
-    </div>
-
-  </div>
-
-
-  <!-- ===============================================
-       IMPRESIÓN MÚLTIPLE DE PEDIDOS
-  ================================================ -->
-
-  <div class="print-orders-controls">
-
-    <button
-      id="print-select-all"
-      class="print-select-all-button"
-      type="button"
-    >
-      ☑ Seleccionar todos los visibles
-    </button>
-
-    <div
-      id="print-selection-toolbar"
-      class="print-selection-toolbar hidden"
-    >
-
-      <span
-        id="print-selection-count"
-        class="print-selection-count"
-      >
-        0 seleccionados
-      </span>
-
-      <button
-        id="print-selected-orders"
-        class="print-selected-button"
-        type="button"
-      >
-        🖨 Imprimir seleccionados
-      </button>
-
-      <button
-        id="print-clear-selection"
-        class="print-clear-button"
-        type="button"
-      >
-        ✕ Limpiar selección
-      </button>
-
-    </div>
-
-  </div>
-
-
-  <!-- ===============================================
-       LISTADO DE PEDIDOS
-  ================================================ -->
-
-  <div
-    id="orders-grid"
-    class="orders-grid"
-  >
-    <!-- Los pedidos se generan desde app.js -->
-  </div>
-
-
-  <!-- ===============================================
-       SIN PEDIDOS
-  ================================================ -->
-
-  <div
-    id="empty-state"
-    class="empty-state hidden"
-  >
-
-    <div class="empty-icon">
-      ▣
-    </div>
-
-    <h3>
-      No hay pedidos
-    </h3>
-
-    <p>
-      No encontramos pedidos que coincidan con los filtros seleccionados.
-    </p>
-
-  </div>
-
-</section>
-
-
-</div>
-
-
-
-      <!-- =================================================
-           PÁGINA USUARIOS
-      ================================================== -->
-
-      <section
-        id="users-section"
-        class="users-section hidden"
-      >
-
-
-        <div class="users-page-heading">
-
-
-          <div>
-
-            <span class="page-kicker">
-              ADMINISTRACIÓN
-            </span>
-
-            <h2>
-              Usuarios
-            </h2>
-
-            <p>
-              Administra las cuentas del equipo de Casona Deco.
-            </p>
-
-          </div>
-
-
-
-          <button
-            id="create-user-button"
-            class="button button-primary"
-            type="button"
-          >
-            + Crear usuario
-          </button>
-
-
-        </div>
-
-
-
-        <div
-          id="users-list"
-          class="users-list"
+      <div class="status-filters">
+
+        <button
+          class="status-filter active"
+          data-status="todos"
+          type="button"
         >
+          Todos los estados
+        </button>
+
+        <button
+          class="status-filter"
+          data-status="pendiente"
+          type="button"
+        >
+          Pendientes
+        </button>
+
+        <button
+          class="status-filter"
+          data-status="bodega"
+          type="button"
+        >
+          Bodega
+        </button>
+
+        <button
+          class="status-filter"
+          data-status="armando"
+          type="button"
+        >
+          Armando
+        </button>
+
+        <button
+          class="status-filter"
+          data-status="enviado"
+          type="button"
+        >
+          Enviados
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         TABLERO
+    ================================================== -->
+
+    <section class="orders-section">
+
+      <div
+        id="orders-grid"
+        class="orders-grid"
+      >
+        <!-- Los pedidos se generan desde app.js -->
+      </div>
+
+
+      <div
+        id="loading-state"
+        class="loading-state hidden"
+      >
+        <div class="spinner"></div>
+        <p>Cargando pedidos desde Shopify...</p>
+      </div>
+
+
+      <div
+        id="error-state"
+        class="error-state hidden"
+      >
+        <div class="empty-icon">
+          ⚠
         </div>
 
+        <h3>No pudimos cargar los pedidos</h3>
 
-      </section>
+        <p id="error-message">
+          Ocurrió un error al conectar con Shopify.
+        </p>
+
+        <button
+          id="retry-load"
+          class="button button-primary"
+          type="button"
+        >
+          Reintentar
+        </button>
+      </div>
 
 
-    </main>
+      <div
+        id="empty-state"
+        class="empty-state hidden"
+      >
+        <div class="empty-icon">
+          📦
+        </div>
 
-  </div>
+        <h3>No hay pedidos</h3>
 
+        <p>
+          No encontramos pedidos que coincidan con los filtros seleccionados.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
 
 
   <!-- =====================================================
-       MODAL / PANEL DETALLE DEL PEDIDO
+       MODAL DETALLE DEL PEDIDO
   ====================================================== -->
 
   <div
@@ -943,17 +306,9 @@
 
     <div class="modal">
 
-
-      <!-- ===============================================
-           CABECERA MODAL
-      ================================================ -->
-
       <div class="modal-header">
 
-
-        <div class="modal-heading">
-
-
+        <div>
           <button
             id="close-modal"
             class="back-button"
@@ -961,8 +316,6 @@
           >
             ← Volver
           </button>
-
-
 
           <div class="modal-title-row">
 
@@ -979,45 +332,12 @@
 
           </div>
 
-
-
           <p
             id="modal-order-date"
             class="modal-date"
           >
           </p>
-
-         <div class="document-actions">
-
-  <a
-    id="modal-document-link"
-    class="document-link hidden"
-    href="#"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    🖨 Ver / imprimir boleta
-  </a>
-
-  <button
-    id="modal-document-printed-button"
-    class="document-printed-button hidden"
-    type="button"
-  >
-    ✓ Marcar como impresa
-  </button>
-
-  <div
-    id="modal-document-printed-status"
-    class="document-printed-status hidden"
-  >
-  </div>
-
-</div>
-
-
         </div>
-
 
 
         <button
@@ -1029,111 +349,16 @@
           ×
         </button>
 
-
       </div>
 
 
-
-      <!-- ===============================================
-           CONTENIDO MODAL
-      ================================================ -->
-
       <div class="modal-content">
 
-
-
-        <!-- =============================================
-             LUGAR DE ARMADO
-        ============================================== -->
-
-        <section class="assembly-location-section">
-
-
-          <div class="section-heading">
-
-
-            <div>
-
-              <span class="section-kicker">
-                Preparación
-              </span>
-
-              <h3>
-                Lugar de armado
-              </h3>
-
-            </div>
-
-
-
-            <span
-              id="assembly-location-badge"
-              class="assembly-location-badge location-unassigned"
-            >
-              Sin asignar
-            </span>
-
-
-          </div>
-
-
-
-          <div class="assembly-location-control">
-
-
-            <label for="assembly-location-select">
-              Este pedido se arma en:
-            </label>
-
-
-            <select id="assembly-location-select">
-
-              <option value="sin-asignar">
-                Sin asignar
-              </option>
-
-              <option value="las-condes">
-                Las Condes
-              </option>
-
-              <option value="patronato">
-                Patronato
-              </option>
-
-            </select>
-
-
-          </div>
-
-
-        </section>
-
-
-
-        <!-- =============================================
-             PROGRESO
-        ============================================== -->
+        <!-- Progreso -->
 
         <section class="order-progress">
 
-
-          <div class="section-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                Seguimiento
-              </span>
-
-              <h3>
-                Estado del pedido
-              </h3>
-
-            </div>
-
-          </div>
-
-
+          <h3>Estado del pedido</h3>
 
           <div
             id="progress-steps"
@@ -1141,45 +366,22 @@
           >
           </div>
 
-
         </section>
 
 
-
-        <!-- =============================================
-             PRODUCTOS
-        ============================================== -->
+        <!-- Productos -->
 
         <section class="order-products">
 
-
           <div class="section-heading">
-
-
-            <div>
-
-              <span class="section-kicker">
-                Detalle
-              </span>
-
-              <h3>
-                Productos
-              </h3>
-
-            </div>
-
-
+            <h3>Productos</h3>
 
             <span
               id="modal-product-count"
               class="product-count"
             >
             </span>
-
-
           </div>
-
-
 
           <div
             id="modal-products"
@@ -1187,80 +389,36 @@
           >
           </div>
 
-
         </section>
 
 
-
-        <!-- =============================================
-             OBSERVACIONES
-        ============================================== -->
+        <!-- Observaciones -->
 
         <section class="order-notes">
 
-
-          <div class="section-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                Información interna
-              </span>
-
-              <h3>
-                Notas del pedido
-              </h3>
-
-            </div>
-
-          </div>
-
-
+          <h3>Observaciones</h3>
 
           <textarea
             id="order-notes-input"
             placeholder="Agregar una observación para este pedido..."
           ></textarea>
 
-
-
           <button
             id="save-notes"
             class="button button-secondary"
             type="button"
           >
-            Guardar nota
+            Guardar observación
           </button>
-
 
         </section>
 
 
-
-        <!-- =============================================
-             HISTORIAL
-        ============================================== -->
+        <!-- Historial -->
 
         <section class="order-history">
 
-
-          <div class="section-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                Actividad
-              </span>
-
-              <h3>
-                Historial
-              </h3>
-
-            </div>
-
-          </div>
-
-
+          <h3>Historial</h3>
 
           <div
             id="history-list"
@@ -1268,59 +426,44 @@
           >
           </div>
 
-
         </section>
 
 
-
-        <!-- =============================================
-             ACCIONES
-        ============================================== -->
+        <!-- Acciones -->
 
         <section class="modal-actions">
-
 
           <button
             id="problem-button"
             class="button button-problem"
             type="button"
           >
-
-            <span>
-              !
-            </span>
-
-            Reportar incidencia
-
+            ⚠ Marcar problema
           </button>
 
-
+          <button
+            id="undo-button"
+            class="button button-secondary hidden"
+            type="button"
+          >
+            ↩ Deshacer
+          </button>
 
           <button
             id="next-status-button"
             class="button button-primary"
             type="button"
           >
-
-            Siguiente estado
-
-            <span>
-              →
-            </span>
-
+            Avanzar pedido
           </button>
 
-
         </section>
-
 
       </div>
 
     </div>
 
   </div>
-
-
 
   <!-- =====================================================
        VISOR DE IMAGEN
@@ -1330,8 +473,6 @@
     id="image-viewer"
     class="image-viewer hidden"
   >
-
-
     <button
       id="close-image-viewer"
       class="image-viewer-close"
@@ -1341,18 +482,13 @@
       ×
     </button>
 
-
     <img
       id="image-viewer-img"
       class="image-viewer-img"
       src=""
       alt="Producto"
     >
-
-
   </div>
-
-
 
   <!-- =====================================================
        NOTIFICACIÓN
@@ -1362,443 +498,10 @@
     id="toast"
     class="toast hidden"
   >
-
     <span id="toast-message">
       Cambio guardado
     </span>
-
   </div>
-
-
-
-  <!-- =====================================================
-       MODAL REPORTAR INCIDENCIA
-  ====================================================== -->
-
-  <div
-    id="incidentModal"
-    class="incident-modal"
-    aria-hidden="true"
-  >
-
-
-    <div class="incident-modal-backdrop">
-    </div>
-
-
-
-    <div
-      class="incident-modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="incidentModalTitle"
-    >
-
-
-      <button
-        type="button"
-        id="incidentModalClose"
-        class="incident-modal-close"
-        aria-label="Cerrar"
-      >
-        ×
-      </button>
-
-
-
-      <span class="incident-modal-label">
-        INCIDENCIA
-      </span>
-
-
-
-      <h3 id="incidentModalTitle">
-        Reportar problema
-      </h3>
-
-
-
-      <p
-        id="incidentProductName"
-        class="incident-modal-product"
-      >
-      </p>
-
-
-
-      <p class="incident-modal-question">
-        ¿Qué ocurrió con el producto?
-      </p>
-
-
-
-      <div class="incident-reason-options">
-
-
-        <button
-          type="button"
-          class="incident-reason-button damaged"
-          data-reason="Dañado"
-        >
-
-          <span class="incident-reason-icon">
-            !
-          </span>
-
-          <span>
-
-            <strong>
-              DAÑADO
-            </strong>
-
-            <small>
-              El producto presenta daños
-            </small>
-
-          </span>
-
-        </button>
-
-
-
-        <button
-          type="button"
-          class="incident-reason-button broken"
-          data-reason="Quebrado"
-        >
-
-          <span class="incident-reason-icon">
-            ×
-          </span>
-
-          <span>
-
-            <strong>
-              QUEBRADO
-            </strong>
-
-            <small>
-              El producto está roto
-            </small>
-
-          </span>
-
-        </button>
-
-
-      </div>
-
-
-
-      <div
-        id="incidentQuantitySection"
-        class="incident-quantity-section"
-        hidden
-      >
-
-
-        <p class="incident-modal-question">
-          ¿Cuántas unidades?
-        </p>
-
-
-
-        <div class="incident-quantity-control">
-
-
-          <button
-            type="button"
-            id="incidentQuantityMinus"
-            aria-label="Disminuir cantidad"
-          >
-            −
-          </button>
-
-
-          <strong id="incidentQuantity">
-            1
-          </strong>
-
-
-          <button
-            type="button"
-            id="incidentQuantityPlus"
-            aria-label="Aumentar cantidad"
-          >
-            +
-          </button>
-
-
-        </div>
-
-
-
-        <p
-          id="incidentQuantityAvailable"
-          class="incident-quantity-available"
-        >
-        </p>
-
-
-
-        <button
-          type="button"
-          id="incidentConfirmButton"
-          class="incident-confirm-button"
-        >
-          Confirmar incidencia
-        </button>
-
-
-      </div>
-
-
-
-      <button
-        type="button"
-        id="incidentCancelButton"
-        class="incident-cancel-button"
-      >
-        Cancelar
-      </button>
-
-
-    </div>
-
-  </div>
-
-
-
-  <!-- =====================================================
-       MODAL CREAR / EDITAR USUARIO
-  ====================================================== -->
-
-  <div
-    id="user-modal"
-    class="modal-overlay hidden"
-  >
-
-
-    <div class="user-modal-card">
-
-
-      <div class="user-modal-header">
-
-
-        <div>
-
-          <span class="page-kicker">
-            ADMINISTRACIÓN
-          </span>
-
-          <h3 id="user-modal-title">
-            Crear usuario
-          </h3>
-
-        </div>
-
-
-
-        <button
-          id="user-modal-close"
-          class="modal-close"
-          type="button"
-          aria-label="Cerrar"
-        >
-          ×
-        </button>
-
-
-      </div>
-
-
-
-      <form id="user-form">
-
-
-        <input
-          id="user-id"
-          type="hidden"
-        >
-
-
-
-        <div class="user-form-field">
-
-          <label for="user-name">
-            Nombre
-          </label>
-
-          <input
-            id="user-name"
-            type="text"
-            maxlength="80"
-            required
-          >
-
-        </div>
-
-
-
-        <div class="user-form-field">
-
-          <label for="user-username">
-            Usuario
-          </label>
-
-          <input
-            id="user-username"
-            type="text"
-            maxlength="30"
-            autocomplete="off"
-            required
-          >
-
-        </div>
-
-
-
-        <div class="user-form-field">
-
-          <label for="user-password">
-            Contraseña
-          </label>
-
-          <input
-            id="user-password"
-            type="password"
-            autocomplete="new-password"
-            minlength="8"
-          >
-
-          <small id="user-password-help">
-            Mínimo 8 caracteres.
-          </small>
-
-        </div>
-
-
-
-        <div class="user-form-grid">
-
-
-          <div class="user-form-field">
-
-            <label for="user-role">
-              Rol
-            </label>
-
-            <select
-              id="user-role"
-              required
-            >
-
-              <option value="bodega">
-                Bodega
-              </option>
-
-              <option value="armado">
-                Armado
-              </option>
-
-              <option value="despacho">
-                Despacho
-              </option>
-
-              <option value="admin">
-                Administrador
-              </option>
-
-            </select>
-
-          </div>
-
-
-
-          <div class="user-form-field">
-
-            <label for="user-location">
-              Sucursal
-            </label>
-
-            <select id="user-location">
-
-              <option value="">
-                Sin sucursal
-              </option>
-
-              <option value="las-condes">
-                Las Condes
-              </option>
-
-              <option value="patronato">
-                Patronato
-              </option>
-
-            </select>
-
-          </div>
-
-
-        </div>
-
-
-
-        <label class="user-active-control">
-
-          <input
-            id="user-active"
-            type="checkbox"
-            checked
-          >
-
-          <span>
-            Usuario activo
-          </span>
-
-        </label>
-
-
-
-        <div
-          id="user-form-error"
-          class="login-error hidden"
-        >
-        </div>
-
-
-
-        <div class="user-modal-actions">
-
-
-          <button
-            id="user-modal-cancel"
-            class="button button-secondary"
-            type="button"
-          >
-            Cancelar
-          </button>
-
-
-          <button
-            id="user-save-button"
-            class="button button-primary"
-            type="submit"
-          >
-            Crear usuario
-          </button>
-
-
-        </div>
-
-
-      </form>
-
-
-    </div>
-
-  </div>
-
 
 
   <!-- =====================================================
@@ -1806,33 +509,6 @@
   ====================================================== -->
 
   <script src="app.js"></script>
-<!-- PANEL DE SOLICITUDES ENTRE SUCURSALES -->
-<div
-  id="transfer-alert-panel"
-  class="transfer-alert-panel hidden"
->
-  <div class="transfer-alert-panel-header">
-    <strong>Solicitudes de sucursal</strong>
-
-    <button
-      id="transfer-alert-close"
-      type="button"
-      aria-label="Cerrar"
-    >
-      ×
-    </button>
-  </div>
-
-  <div
-    id="transfer-alert-list"
-    class="transfer-alert-list"
-  >
-    <div class="transfer-alert-empty">
-      No hay solicitudes pendientes.
-    </div>
-  </div>
-</div>
 
 </body>
-
 </html>
