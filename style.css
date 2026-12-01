@@ -4154,6 +4154,41 @@ img {
   cursor: not-allowed;
 }
 
+.print-mark-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.print-mark-button:hover {
+  background: #15803d;
+}
+
+.print-mark-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.print-mark-button.hidden {
+  display: none;
+}
+
+.print-documents-notice {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.print-documents-notice.hidden {
+  display: none;
+}
+
 .print-clear-button {
   padding: 10px 14px;
   border: 1px solid #cbd5e1;
@@ -4218,6 +4253,7 @@ img {
   }
 
   .print-selected-button,
+  .print-mark-button,
   .print-clear-button {
     width: 100%;
   }

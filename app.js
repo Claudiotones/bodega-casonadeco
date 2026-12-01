@@ -8,6 +8,11 @@ let selectedOrderId = null;
 // Pedidos seleccionados para impresión
 const selectedPrintOrders = new Set();
 
+// Pedidos cuyas boletas se acaban de armar en un PDF y que quedan
+// pendientes de marcar como impresas (ids de pedido).
+let pendingDocumentBatch = [];
+let isPreparingDocuments = false;
+
 let activeZone = "todos";
 let activeStatus = "todos";
 let activeLocation = "todos";
@@ -1945,6 +1950,27 @@ function updatePrintSelectionToolbar() {
 
   toolbar.classList.toggle("hidden", total === 0);
   printButton.disabled = total === 0;
+
+  // Sin selección no queda nada pendiente de marcar como impreso.
+  if (total === 0) {
+    pendingDocumentBatch = [];
+  }
+
+  const documentsButton = document.getElementById("print-selected-documents");
+  const markButton = document.getElementById("print-mark-documents");
+  const notice = document.getElementById("print-documents-notice");
+
+  if (documentsButton) {
+    documentsButton.disabled = total === 0 || isPreparingDocuments;
+  }
+
+  if (markButton) {
+    markButton.classList.toggle("hidden", pendingDocumentBatch.length === 0);
+  }
+
+  if (notice && pendingDocumentBatch.length === 0 && !isPreparingDocuments) {
+    notice.classList.add("hidden");
+  }
 }
 
 
@@ -2194,11 +2220,320 @@ function printSelectedOrders() {
 }
 
 // ==========================================================
+// IMPRIMIR BOLETAS DE LOS PEDIDOS SELECCIONADOS (UN SOLO PDF)
+// ==========================================================
+
+const PDF_LIB_URL =
+  "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+
+// Se carga solo cuando se necesita (la primera vez que se imprimen boletas).
+function loadPdfLib() {
+  if (window.PDFLib) {
+    return Promise.resolve(window.PDFLib);
+  }
+
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+
+    script.src = PDF_LIB_URL;
+
+    script.onload = () => {
+      if (window.PDFLib) {
+        resolve(window.PDFLib);
+      } else {
+        reject(new Error("No se pudo cargar la herramienta para unir PDF."));
+      }
+    };
+
+    script.onerror = () => {
+      reject(
+        new Error(
+          "No se pudo cargar la herramienta para unir PDF. Revisa tu conexión."
+        )
+      );
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+
+async function fetchBoletaPdf(order) {
+  const response = await fetch(order.documentUrl);
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+
+  if (!contentType.includes("pdf")) {
+    throw new Error("la boleta no es un PDF");
+  }
+
+  return response.arrayBuffer();
+}
+
+
+function showDocumentsNotice(message) {
+  const notice = document.getElementById("print-documents-notice");
+
+  if (!notice) return;
+
+  notice.textContent = message;
+  notice.classList.toggle("hidden", !message);
+}
+
+
+async function printSelectedDocuments() {
+  if (isPreparingDocuments) return;
+
+  const selectedOrders = orders.filter(order =>
+    selectedPrintOrders.has(String(order.id))
+  );
+
+  if (!selectedOrders.length) {
+    showToast("Selecciona al menos un pedido");
+    return;
+  }
+
+  const withDocument = selectedOrders.filter(order => order.documentUrl);
+
+  const withoutDocument = selectedOrders.filter(
+    order => !order.documentUrl
+  );
+
+  if (!withDocument.length) {
+    showToast("Ninguno de los pedidos seleccionados tiene boleta");
+    return;
+  }
+
+  // La ventana se abre de inmediato, con el clic, para que el
+  // navegador no la bloquee mientras se descargan las boletas.
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    showToast("Permite las ventanas emergentes para imprimir");
+    return;
+  }
+
+  printWindow.document.write(
+    '<p style="font-family:Arial,sans-serif;padding:24px">Preparando boletas…</p>'
+  );
+
+  const printButton = document.getElementById("print-selected-documents");
+
+  isPreparingDocuments = true;
+  pendingDocumentBatch = [];
+  showDocumentsNotice("");
+  updatePrintSelectionToolbar();
+
+  const included = [];
+  const failed = [];
+
+  try {
+    const PDFLib = await loadPdfLib();
+
+    const merged = await PDFLib.PDFDocument.create();
+
+    let done = 0;
+
+    const updateProgress = () => {
+      if (printButton) {
+        printButton.textContent =
+          `Preparando ${done}/${withDocument.length}…`;
+      }
+    };
+
+    updateProgress();
+
+    const BATCH_SIZE = 4;
+
+    for (let i = 0; i < withDocument.length; i += BATCH_SIZE) {
+      const chunk = withDocument.slice(i, i + BATCH_SIZE);
+
+      const results = await Promise.allSettled(
+        chunk.map(fetchBoletaPdf)
+      );
+
+      for (let j = 0; j < chunk.length; j++) {
+        const order = chunk[j];
+        const result = results[j];
+
+        try {
+          if (result.status !== "fulfilled") {
+            throw result.reason;
+          }
+
+          const source = await PDFLib.PDFDocument.load(
+            result.value,
+            { ignoreEncryption: true }
+          );
+
+          const pages = await merged.copyPages(
+            source,
+            source.getPageIndices()
+          );
+
+          pages.forEach(page => merged.addPage(page));
+
+          included.push(order);
+
+        } catch (error) {
+          console.error(`Boleta ${order.number}:`, error);
+          failed.push(order);
+        }
+
+        done++;
+      }
+
+      updateProgress();
+    }
+
+    if (!included.length) {
+      throw new Error("No se pudo descargar ninguna boleta.");
+    }
+
+    const bytes = await merged.save();
+
+    const blobUrl = URL.createObjectURL(
+      new Blob([bytes], { type: "application/pdf" })
+    );
+
+    if (printWindow.closed) {
+      showToast("Se cerró la ventana de impresión");
+      return;
+    }
+
+    printWindow.location.href = blobUrl;
+
+    pendingDocumentBatch = included.map(order => String(order.id));
+
+    const missing = [
+      ...withoutDocument.map(order => `${order.number} (sin boleta)`),
+      ...failed.map(order => `${order.number} (no se pudo descargar)`)
+    ];
+
+    showDocumentsNotice(
+      missing.length
+        ? `No se incluyeron: ${missing.join(", ")}`
+        : ""
+    );
+
+    showToast(
+      `${included.length} ${
+        included.length === 1 ? "boleta lista" : "boletas listas"
+      } en un solo PDF`
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    if (!printWindow.closed) {
+      printWindow.close();
+    }
+
+    showToast(`Error: ${error.message}`);
+
+  } finally {
+    isPreparingDocuments = false;
+
+    if (printButton) {
+      printButton.textContent = "🧾 Imprimir boletas";
+    }
+
+    updatePrintSelectionToolbar();
+  }
+}
+
+
+// Se usa después de imprimir: marca como impresas, con el usuario
+// y la hora, las boletas que se incluyeron en el último PDF.
+async function markBatchDocumentsPrinted() {
+  const batch = orders.filter(
+    order =>
+      pendingDocumentBatch.includes(String(order.id)) &&
+      !order.documentPrinted
+  );
+
+  const markButton = document.getElementById("print-mark-documents");
+
+  if (!batch.length) {
+    pendingDocumentBatch = [];
+    updatePrintSelectionToolbar();
+    showToast("Esas boletas ya estaban marcadas como impresas");
+    return;
+  }
+
+  if (markButton) {
+    markButton.disabled = true;
+  }
+
+  const failed = [];
+
+  for (const order of batch) {
+    try {
+      const data = await apiRequest(
+        `/api/orders/${encodeURIComponent(order.number)}/document-printed`,
+        { method: "PUT" }
+      );
+
+      order.documentPrinted = true;
+
+      order.documentPrintedAt =
+        data?.documentPrintedAt || new Date().toISOString();
+
+      order.documentPrintedBy =
+        data?.documentPrintedBy || currentUser?.name || "";
+
+    } catch (error) {
+      console.error(`Marcar boleta ${order.number}:`, error);
+      failed.push(order);
+    }
+  }
+
+  if (markButton) {
+    markButton.disabled = false;
+  }
+
+  const markedCount = batch.length - failed.length;
+
+  if (failed.length === 0) {
+    pendingDocumentBatch = [];
+    selectedPrintOrders.clear();
+    showDocumentsNotice("");
+  } else {
+    pendingDocumentBatch = failed.map(order => String(order.id));
+
+    showDocumentsNotice(
+      `No se pudieron marcar: ${failed.map(order => order.number).join(", ")}`
+    );
+  }
+
+  render();
+
+  showToast(
+    markedCount > 0
+      ? `${markedCount} ${
+          markedCount === 1 ? "boleta marcada" : "boletas marcadas"
+        } como impresas`
+      : "No se pudo marcar ninguna boleta"
+  );
+}
+
+
+// ==========================================================
 // EVENTOS IMPRESIÓN MÚLTIPLE
 // ==========================================================
 
 document.getElementById("print-selected-orders")
   ?.addEventListener("click", printSelectedOrders);
+
+document.getElementById("print-selected-documents")
+  ?.addEventListener("click", printSelectedDocuments);
+
+document.getElementById("print-mark-documents")
+  ?.addEventListener("click", markBatchDocumentsPrinted);
 
 document.getElementById("print-select-all")
   ?.addEventListener("click", selectAllVisibleOrders);
